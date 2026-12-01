@@ -23,7 +23,7 @@ ACTIVE_CHAPTERS = {
     "Math": ["16. Limits, Continuity"],
 }
 
-MAX_PER_SUBJECT = 100
+MAX_PER_SUBJECT = 5
 CHUNK_SIZE = 10 * 1024 * 1024
 
 SCOPES = [
