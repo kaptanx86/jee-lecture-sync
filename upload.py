@@ -18,7 +18,7 @@ VAULT_SHEET_NAME = "JEE Lecture Video Links Vault"
 VAULT_TAB_NAME = "Vault"
 
 # Steady daily cap per subject (1 per subject = up to 3/day; raise only for catch-up)
-MAX_PER_SUBJECT = 9999
+MAX_PER_SUBJECT = 1
 CHUNK_SIZE = 10 * 1024 * 1024
 
 SCOPES = [
