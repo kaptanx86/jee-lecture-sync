@@ -1,0 +1,26 @@
+name: Daily JEE Lecture Sync
+
+on:
+  schedule:
+    - cron: '30 0 * * *'
+  workflow_dispatch:
+
+jobs:
+  sync-lectures:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Google API libraries
+        run: pip install google-api-python-client google-auth-httplib2 google-auth-oauthlib
+
+      - name: Run Lecture Upload Pipeline
+        env:
+          YT_TOKEN: ${{ secrets.YT_TOKEN }}
+        run: python upload.py
