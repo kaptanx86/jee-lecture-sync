@@ -416,3 +416,4 @@ if __name__ == "__main__":
 
             url = append_to_vault(sheets, vault_id, item, vid_id)
             print(f"Logged to Vault -> {yt_title} | {url}")
+            
