@@ -338,19 +338,30 @@ def get_or_create_chapter_playlist(youtube, playlist_cache, item):
     return created["id"]
 
 
-def add_video_to_playlist(youtube, playlist_id, video_id):
-    youtube.playlistItems().insert(
-        part="snippet",
-        body={
-            "snippet": {
-                "playlistId": playlist_id,
-                "resourceId": {
-                    "kind": "youtube#video",
-                    "videoId": video_id,
+def add_video_to_playlist(youtube, playlist_id, video_id, max_attempts=5):
+    for attempt in range(max_attempts):
+        try:
+            youtube.playlistItems().insert(
+                part="snippet",
+                body={
+                    "snippet": {
+                        "playlistId": playlist_id,
+                        "resourceId": {
+                            "kind": "youtube#video",
+                            "videoId": video_id,
+                        },
+                    }
                 },
-            }
-        },
-    ).execute()
+            ).execute()
+            return True
+        except HttpError as e:
+            if e.resp.status in [409, 500, 502, 503, 504] and attempt < max_attempts - 1:
+                wait_sec = 3 * (attempt + 1)
+                print(f"  Playlist insert busy (HTTP {e.resp.status}), retrying in {wait_sec}s...")
+                time.sleep(wait_sec)
+            else:
+                print(f"  Warning: Could not add video {video_id} to playlist {playlist_id}: {e}")
+                return False
 
 
 def append_to_vault(sheets, sheet_id, item, video_id):
@@ -395,12 +406,13 @@ if __name__ == "__main__":
             print(f"\nUploading [{subject_bucket}]: {item['file']['name']}")
             try:
                 vid_id, yt_title = upload_to_youtube(youtube, drive, item)
-                playlist_id = get_or_create_chapter_playlist(youtube, playlist_cache, item)
-                add_video_to_playlist(youtube, playlist_id, vid_id)
             except UploadLimitReachedError as e:
                 print(f"\nStopping run: {e} Remaining pending items will resume automatically on the next run.")
                 limit_hit = True
                 break
+
+            playlist_id = get_or_create_chapter_playlist(youtube, playlist_cache, item)
+            add_video_to_playlist(youtube, playlist_id, vid_id)
 
             url = append_to_vault(sheets, vault_id, item, vid_id)
             print(f"Logged to Vault -> {yt_title} | {url}")
